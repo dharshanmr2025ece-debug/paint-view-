@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PaintView – Luxury Art Gallery</title>
+  <style>
+    /* Basic Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      text-align: center;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 40px 20px;
+      background: #0d0d1a;
+    }
+
+    /* Animated Gradient Background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(45deg, #ff6b6b, #f7d794, #6a82fb, #fc5c7d);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      z-index: -2;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating Particles */
+    .particle {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      animation: float 10s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) translateX(0); opacity: 0.3; }
+      50% { transform: translateY(-200px) translateX(100px); opacity: 0.6; }
+      100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+    }
+
+    h1 {
+      font-size: 2.8em;
+      margin-bottom: 30px;
+      color: #ffd700;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .gallery {
+      max-width: 750px;
+      width: 100%;
+      background: rgba(0,0,0,0.5);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s;
+    }
+
+    .gallery:hover {
+      transform: scale(1.02);
+    }
+
+    figure {
+      margin: 0;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    figure img {
+      width: 100%;
+      max-height: 450px;
+      object-fit: cover;
+      border-radius: 16px;
+      transition: transform 0.5s, box-shadow 0.5s;
+    }
+
+    figure img:hover {
+      transform: scale(1.08) rotate(0.5deg);
+      box-shadow: 0 15px 25px rgba(255, 215, 0, 0.5);
+    }
+
+    figcaption {
+      margin-top: 12px;
+      font-size: 1.3em;
+      font-weight: 500;
+      color: #ffd700;
+      letter-spacing: 0.5px;
+      text-shadow: 1px 1px 6px rgba(0,0,0,0.7);
+    }
+
+    .thumbnails {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .thumbnail {
+      width: 80px;
+      height: 50px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      object-fit: cover;
+      transition: transform 0.3s, border 0.3s, box-shadow 0.3s;
+    }
+
+    .thumbnail:hover {
+      transform: scale(1.15);
+      box-shadow: 0 6px 15px rgba(255, 215, 0, 0.5);
+    }
+
+    .thumbnail.active {
+      border: 3px solid #ffd700;
+      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+    }
+
+    .controls {
+      margin-top: 25px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd700, #ff6b6b);
+      color: #0d0d1a;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    }
+
+  </style>
+</head>
+<body>
+  <h1>🎨 PaintView – Luxury Art Gallery</h1>
+
+  <div class="gallery">
+    <figure>
+      <img id="paintingImage" src="https://picsum.photos/id/1015/600/450" alt="Painting" />
+      <figcaption id="paintingCaption">Mountain Landscape</figcaption>
+    </figure>
+
+    <div class="controls">
+      <button onclick="prevPainting()">Previous</button>
+      <button onclick="nextPainting()">Next</button>
+      <button onclick="toggleSlideshow()">Start / Stop Slideshow</button>
+      <button onclick="toggleFullscreen()">Fullscreen</button>
+    </div>
+
+    <div class="thumbnails" id="thumbnailContainer"></div>
+  </div>
+
+  <script>
+    // Particles
+    for (let i = 0; i < 30; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * window.innerWidth + 'px';
+      particle.style.top = Math.random() * window.innerHeight + 'px';
+      particle.style.width = 5 + Math.random() * 15 + 'px';
+      particle.style.height = particle.style.width;
+      particle.style.animationDuration = 5 + Math.random() * 15 + 's';
+      document.body.appendChild(particle);
+    }
+
+    // Paintings Data
+    const paintings = [
+      { src: "https://picsum.photos/id/1015/600/450", caption: "Mountain Landscape" },
+      { src: "https://picsum.photos/id/1025/600/450", caption: "Majestic Eagle" },
+      { src: "https://picsum.photos/id/1035/600/450", caption: "Foggy Forest" },
+      { src: "https://picsum.photos/id/1045/600/450", caption: "Sunset Beach" },
+      { src: "https://picsum.photos/id/1055/600/450", caption: "Desert Dunes" },
+      { src: "https://picsum.photos/id/1065/600/450", caption: "City Skyline" }
+    ];
+
+    let currentIndex = 0;
+    let slideshowInterval = null;
+
+    const imageElement = document.getElementById("paintingImage");
+    const captionElement = document.getElementById("paintingCaption");
+    const thumbnailContainer = document.getElementById("thumbnailContainer");
+
+    function showPainting(index) {
+      imageElement.src = paintings[index].src;
+      captionElement.textContent = paintings[index].caption;
+      document.querySelectorAll('.thumbnail').forEach((thumb, i) => {
+        thumb.classList.toggle('active', i === index);
+      });
+    }
+
+    function nextPainting() {
+      currentIndex = (currentIndex + 1) % paintings.length;
+      showPainting(currentIndex);
+    }
+
+    function prevPainting() {
+      currentIndex = (currentIndex - 1 + paintings.length) % paintings.length;
+      showPainting(currentIndex);
+    }
+
+    function toggleSlideshow() {
+      if (slideshowInterval) {
+        clearInterval(slideshowInterval);
+        slideshowInterval = null;
+      } else {
+        slideshowInterval = setInterval(nextPainting, 3000);
+      }
+    }
+
+    function toggleFullscreen() {
+      const gallery = document.querySelector('.gallery');
+      if (!document.fullscreenElement) {
+        gallery.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function loadThumbnails() {
+      paintings.forEach((painting, index) => {
+        const img = document.createElement('img');
+        img.src = painting.src;
+        img.className = 'thumbnail';
+        img.onclick = () => {
+          currentIndex = index;
+          showPainting(currentIndex);
+        };
+        thumbnailContainer.appendChild(img);
+      });
+      showPainting(currentIndex);
+    }
+
+    loadThumbnails();
+  </script>
+</body>
+</html>
